@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Settings · PolicyFlow{% endblock %}
+{% block content %}
+<div class="settings-page">
+  <div class="page-heading"><a href="{{ url_for('policies.dashboard') }}">← Dashboard</a><h1>Settings</h1><p class="muted">Manage the categories available when you add a policy.</p></div>
+  <section class="panel settings-panel">
+    <div class="settings-section-heading"><div><h2>Add a category</h2><p class="muted">Create categories that fit the policies you track.</p></div></div>
+    <form method="post" class="settings-form">
+      <label class="sr-only" for="category-name">Category name</label>
+      <input id="category-name" name="category_name" required maxlength="40" placeholder="Health, Education, Home...">
+      <button class="primary" type="submit">Add category</button>
+    </form>
+  </section>
+  <section class="panel settings-panel">
+    <div class="settings-section-heading"><div><h2>Available categories</h2><p class="muted">{{ managed_categories|length }} categories available when adding a policy.</p></div></div>
+    <div class="category-management">
+      {% for category in managed_categories %}
+        <div class="category-row">
+          <form method="post" action="{{ url_for('policies.edit_category', category_id=category.id) }}" class="category-edit-form">
+            <label class="sr-only" for="category-{{ category.id }}">Edit category name</label>
+            <input id="category-{{ category.id }}" name="category_name" value="{{ category.name }}" maxlength="40" required>
+            <button class="secondary compact" type="submit">Save</button>
+          </form>
+          <form method="post" action="{{ url_for('policies.delete_category', category_id=category.id) }}" onsubmit="return confirm('Remove this category and delete all policies in it?')"><button class="danger-btn compact" type="submit">Remove</button></form>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

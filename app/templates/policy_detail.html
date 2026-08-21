@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ policy.policy_name }} · PolicyFlow{% endblock %}
+{% block content %}
+<div class="detail-page">
+  <a class="back" href="{{ url_for('policies.dashboard') }}">← Back to policies</a>
+  <div class="detail-hero">
+    <div><span class="category">{{ policy.category }}</span><h1>{{ policy.policy_name }}</h1><p class="muted">{{ policy.policy_number or 'No policy number' }}</p></div>
+    <span class="status big {{ policy.status|lower|replace(' ','-') }}">{{ policy.status }}</span>
+  </div>
+
+  <div class="detail-grid">
+    <section class="panel">
+      <h2>Policy details</h2>
+      <div class="detail-list">
+        <div><span>Policy number</span><strong>{{ policy.policy_number or '—' }}</strong></div>
+        <div><span>Person</span><strong>{{ policy.person_name or '—' }}</strong></div>
+        <div><span>Amount</span><strong>₹{{ "{:,.2f}".format(policy.amount) }}</strong></div>
+        <div><span>Frequency</span><strong>{{ policy.payment_frequency }}</strong></div>
+        <div><span>Start date</span><strong>{{ policy.start_date.strftime('%d-%m-%Y') }}</strong></div>
+        <div><span>Last paid</span><strong>{{ policy.last_paid_date.strftime('%d-%m-%Y') if policy.last_paid_date else 'Not recorded' }}</strong></div>
+        <div><span>Next due</span><strong class="due">{{ policy.next_due_date.strftime('%d-%m-%Y') }}</strong></div>
+      </div>
+    </section>
+
+    <section class="panel payment-panel">
+      <div class="panel-icon">₹</div><h2>Record payment</h2>
+      <p class="muted">Enter the actual date you paid. The next due date will be calculated automatically from your payment frequency.</p>
+      <form method="post" action="{{ url_for('policies.payment', policy_id=policy.id) }}">
+        <label>Payment date<input type="date" name="payment_date" max="{{ today.isoformat() }}" required></label>
+        <button class="primary full" type="submit">✓ Mark as Paid</button>
+      </form>
+      <form method="post" action="{{ url_for('policies.skip_payment', policy_id=policy.id) }}" class="skip-form">
+        <input type="hidden" name="skipped_date" value="{{ today.isoformat() if today else '' }}">
+        <button class="secondary full" type="submit">Mark as Skipped</button>
+      </form>
+    </section>
+  </div>
+
+  <section class="panel history-panel"><h2>Payment history</h2>
+    {% for payment in policy.payments|sort(attribute='payment_date', reverse=true) %}
+      <div class="history-row"><span class="history-paid">Paid</span><strong>{{ payment.payment_date.strftime('%d-%m-%Y') }}</strong><span>Due {{ payment.due_date.strftime('%d-%m-%Y') }}</span><span>₹{{ "{:,.2f}".format(payment.amount or 0) }}</span></div>
+    {% endfor %}
+    {% for skipped in skipped_payments %}
+      <div class="history-row"><span class="history-skipped">Skipped</span><strong>{{ skipped.skipped_date.strftime('%d-%m-%Y') }}</strong><span>Due {{ skipped.due_date.strftime('%d-%m-%Y') }}</span><span>—</span></div>
+    {% endfor %}
+    {% if not policy.payments and not skipped_payments %}<p class="muted">No payment activity recorded yet.</p>{% endif %}
+  </section>
+
+  <section class="panel notes-panel"><h2>Additional details</h2><p>{{ policy.notes or 'No additional notes added.' }}</p></section>
+
+  <div class="detail-actions">
+    <a class="secondary" href="{{ url_for('policies.edit_policy', policy_id=policy.id) }}">Edit Policy</a>
+    <form method="post" action="{{ url_for('policies.delete_policy', policy_id=policy.id) }}" onsubmit="return confirm('Are you sure you want to delete this policy?')"><button class="danger-btn" type="submit">Delete Policy</button></form>
+  </div>
+</div>
+{% endblock %}

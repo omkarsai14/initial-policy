@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}PolicyFlow · Policy payment tracking{% endblock %}
+{% block content %}
+<style>
+  .landing{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:clamp(32px,7vw,96px);align-items:center;min-height:calc(100vh - 120px);max-width:1120px;margin:0 auto;padding:64px 0}
+  .landing-copy h1{max-width:700px;margin:10px 0 20px;font-size:clamp(42px,6vw,76px);line-height:1.02}
+  .landing-copy>.muted{max-width:540px;font-size:18px;line-height:1.7}
+  .landing-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+  .landing-panel{display:grid;gap:18px;padding:30px;background:#162033;color:#fff;border-radius:20px;box-shadow:0 24px 60px #1620332e}
+  .landing-panel .category{color:#a9bcff}.landing-panel>strong{font:700 28px/1.2 'Plus Jakarta Sans',sans-serif}
+  .landing-stat{display:flex;justify-content:space-between;gap:16px;padding-top:16px;border-top:1px solid #ffffff24;color:#c8d0df}.landing-stat b{color:#fff}
+  @media(max-width:760px){.landing{grid-template-columns:1fr;min-height:auto;padding:48px 0}.landing-copy h1{font-size:48px}.landing-panel{max-width:520px}}
+</style>
+<section class="landing">
+  <div class="landing-copy">
+    <p class="eyebrow">POLICY PAYMENT TRACKER</p>
+    <h1>Stay ahead of every due date.</h1>
+    <p class="muted">Keep policies, payment dates and important details organized in one secure workspace.</p>
+    <div class="landing-actions">
+      <a class="primary" href="{{ url_for('auth.login') }}">Log in</a>
+      <a class="secondary" href="{{ url_for('auth.register') }}">Create account</a>
+    </div>
+  </div>
+  <div class="landing-panel" aria-hidden="true">
+    <span class="category">PAYMENT CONTROL CENTER</span>
+    <strong>Everything due, at a glance.</strong>
+    <div class="landing-stat"><span>Upcoming payments</span><b>Organized</b></div>
+    <div class="landing-stat"><span>Policy history</span><b>Recorded</b></div>
+    <div class="landing-stat"><span>Important details</span><b>Secure</b></div>
+  </div>
+</section>
+{% endblock %}

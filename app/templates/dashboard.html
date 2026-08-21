@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · PolicyFlow{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">PAYMENT CONTROL CENTER</p>
+    <h1>Stay ahead of every due date.</h1>
+    <p class="muted">Your policies, payment dates and upcoming reminders in one clean view.</p>
+  </div>
+</section>
+
+<div class="summary-grid">
+  <div class="summary-card"><span>Total Policies</span><strong>{{ total }}</strong><small>All active records</small></div>
+  <div class="summary-card warning"><span>Due Soon</span><strong>{{ due_soon }}</strong><small>Within 30 days</small></div>
+  <div class="summary-card danger"><span>Overdue</span><strong>{{ overdue }}</strong><small>Needs attention</small></div>
+  <div class="summary-card accent"><span>Upcoming</span><strong>{{ upcoming }}</strong><small>Future payments</small></div>
+</div>
+
+<div class="toolbar">
+  <form class="search" method="get">
+    <span>⌕</span><input name="q" value="{{ q }}" placeholder="Search policy, number, provider or person…">
+    <input type="hidden" name="category" value="{{ category }}">
+    <input type="hidden" name="status" value="{{ status }}">
+    <input type="hidden" name="sort" value="{{ sort }}">
+  </form>
+  <div class="filters">
+    <select onchange="filterParam('category', this.value)">
+      <option>All</option>{% for c in categories %}<option {{ 'selected' if category == c else '' }}>{{ c }}</option>{% endfor %}
+    </select>
+    <select onchange="filterParam('status', this.value)">
+      {% for s in ['All','Paid','Due Soon','Overdue'] %}<option {{ 'selected' if status == s else '' }}>{{ s }}</option>{% endfor %}
+    </select>
+    <select onchange="filterParam('sort', this.value)">
+      <option value="due" {{ 'selected' if sort == 'due' else '' }}>Due date</option>
+      <option value="name" {{ 'selected' if sort == 'name' else '' }}>Policy name</option>
+      <option value="amount" {{ 'selected' if sort == 'amount' else '' }}>Amount</option>
+      <option value="status" {{ 'selected' if sort == 'status' else '' }}>Status</option>
+    </select>
+  </div>
+</div>
+
+<div class="section-head"><div><h2>Your policies</h2><p class="muted">{{ policies|length }} records shown</p></div></div>
+
+<div class="policy-grid">
+{% for p in policies %}
+  <a class="policy-card" href="{{ url_for('policies.detail', policy_id=p.id) }}">
+    <div class="card-top"><span class="category">{{ p.category }}</span><span class="status {{ p.status|lower|replace(' ','-') }}">{{ p.status }}</span></div>
+    <h3>{{ p.policy_name }}</h3>
+    <p class="number">{{ p.policy_number or 'No policy number' }}</p>
+    <div class="money">₹{{ "{:,.2f}".format(p.amount) }}</div>
+    <div class="meta-row"><span>{{ p.payment_frequency }}</span><span>Due {{ p.next_due_date.strftime('%d-%m-%Y') }}</span></div>
+    <div class="progress"><span style="width: {{ 100 if p.status == 'Paid' else 65 if p.status == 'Due Soon' else 100 }}%"></span></div>
+    <div class="meta-row subtle"><span>Last paid</span><span>{{ p.last_paid_date.strftime('%d-%m-%Y') if p.last_paid_date else 'Not recorded' }}</span></div>
+  </a>
+{% else %}
+  <div class="empty">
+    <div class="empty-icon">✓</div><h3>No policies yet</h3>
+    <p class="muted">Add your first policy to start tracking payments.</p>
+    <a class="primary" href="{{ url_for('policies.new_policy') }}">Add your first policy</a>
+  </div>
+{% endfor %}
+</div>
+{% endblock %}

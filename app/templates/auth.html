@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Login' if mode == 'login' else 'Create account' }} · PolicyFlow{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <div class="auth-logo"><span class="brand-mark">✓</span></div>
+  <h1>{{ 'Welcome back' if mode == 'login' else 'Create your account' }}</h1>
+  <p class="muted">{{ 'Track every payment without missing a due date.' if mode == 'login' else 'Securely organize LIC, SBI, vehicle and other policies.' }}</p>
+  <form method="post" class="form">
+    {% if mode == 'register' %}
+      <label>Full name<input name="name" required autocomplete="name"></label>
+    {% endif %}
+    <label>Email<input type="email" name="email" required autocomplete="email"></label>
+    <label>Password<input type="password" name="password" required minlength="8" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}"></label>
+    {% if mode == 'register' %}
+      <label>Confirm password<input type="password" name="confirm_password" required minlength="8" autocomplete="new-password"></label>
+    {% endif %}
+    <button class="primary full" type="submit">{{ 'Login' if mode == 'login' else 'Create account' }}</button>
+  </form>
+  <p class="switch">{{ 'New here?' if mode == 'login' else 'Already have an account?' }}
+    <a href="{{ url_for('auth.register' if mode == 'login' else 'auth.login') }}">{{ 'Create account' if mode == 'login' else 'Login' }}</a>
+  </p>
+</div>
+{% endblock %}

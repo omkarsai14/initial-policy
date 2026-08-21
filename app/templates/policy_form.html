@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if policy else 'Add' }} Policy · PolicyFlow{% endblock %}
+{% block content %}
+<div class="form-page">
+  <div class="page-heading"><a href="{{ url_for('policies.dashboard') }}">← Dashboard</a><h1>{{ 'Edit policy' if policy else 'Add a policy' }}</h1><p class="muted">Keep the important details in one secure record.</p></div>
+  <form method="post" class="panel form-grid">
+    <div class="form-section"><h2>Basic information</h2>
+      <label>Policy Name *<input name="policy_name" required value="{{ policy.policy_name if policy else '' }}" placeholder="LIC Jeevan Anand"></label>
+      <label>Policy Number<input name="policy_number" value="{{ policy.policy_number if policy else '' }}"></label>
+      <label>Category *
+        <select name="category" required>{% for c in categories %}<option {{ 'selected' if policy and policy.category == c else '' }}>{{ c }}</option>{% endfor %}</select>
+      </label>
+      <label>Person Name<input name="person_name" value="{{ policy.person_name if policy else '' }}"></label>
+    </div>
+    <div class="form-section"><h2>Payment information</h2>
+      <label>Amount (₹) *<input type="number" name="amount" min="0.01" step="0.01" required value="{{ policy.amount if policy else '' }}"></label>
+      <label>Payment Frequency *
+        <select name="payment_frequency" id="frequency" required>{% for f in frequencies %}<option {{ 'selected' if policy and policy.payment_frequency == f else '' }}>{{ f }}</option>{% endfor %}</select>
+      </label>
+      <label>Start Date *<input type="date" name="start_date" id="start_date" max="{{ today.isoformat() }}" required value="{{ policy.start_date.isoformat() if policy else '' }}"></label>
+      <label>Last Paid Date<input type="date" name="last_paid_date" id="last_paid_date" max="{{ today.isoformat() }}" value="{{ policy.last_paid_date.isoformat() if policy and policy.last_paid_date else '' }}"></label>
+      <label>Next Due Date <span class="hint">start-date day with months calculated from the last paid date</span><input type="date" name="next_due_date" id="next_due_date" value="{{ policy.next_due_date.isoformat() if policy else '' }}" readonly></label>
+    </div>
+    <div class="form-section full-section"><h2>Additional details</h2>
+      <label>Notes / Details<textarea name="notes" rows="6" placeholder="Nominee information, branch details, vehicle number, agent contact, important notes…">{{ policy.notes if policy else '' }}</textarea></label>
+    </div>
+    <div class="form-actions"><a class="secondary" href="{{ url_for('policies.dashboard') }}">Cancel</a><button class="primary" type="submit">{{ 'Save changes' if policy else 'Save policy' }}</button></div>
+  </form>
+</div>
+{% endblock %}
